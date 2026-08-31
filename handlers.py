@@ -106,7 +106,7 @@ async def disconnect_jsm(ctx, params: DisconnectJSMParams) -> ActionResult:
 async def list_connections(ctx, params: NoParams) -> ActionResult:
     """Imperal action: list_connections."""
     connections = await _load_connections(ctx)
-    return ActionResult.success(data=ConnectionList(connections=[_connection_entity(c) for c in connections]))
+    return ActionResult.success(data=ConnectionList(connections=[_connection_entity(c) for c in connections]), summary="Connections listed.")
 
 
 def _to_service_desk(item: dict) -> ServiceDesk:
@@ -122,7 +122,7 @@ async def list_service_desks(ctx, params: ConnectionRefParams) -> ActionResult:
         items = await client.list_service_desks()
     except jc.JSMError as exc:
         return ActionResult.error(str(exc), code="JSM_LIST_SERVICE_DESKS_FAILED", retryable=exc.retryable)
-    return ActionResult.success(data=ServiceDeskList(service_desks=[_to_service_desk(i) for i in items]))
+    return ActionResult.success(data=ServiceDeskList(service_desks=[_to_service_desk(i) for i in items]), summary="Service desks listed.")
 
 
 @chat.function("get_service_desk", "Read one service desk in full by id.", action_type="read", chain_callable=True, data_model=ServiceDesk, event="jira-service-management-connector.get_service_desk")
@@ -133,7 +133,7 @@ async def get_service_desk(ctx, params: ServiceDeskParams) -> ActionResult:
         item = await client.get_service_desk(params.service_desk_id)
     except jc.JSMError as exc:
         return ActionResult.error(str(exc), code="JSM_GET_SERVICE_DESK_FAILED", retryable=exc.retryable)
-    return ActionResult.success(data=_to_service_desk(item))
+    return ActionResult.success(data=_to_service_desk(item), summary="Service desk retrieved.")
 
 
 @chat.function("list_request_types", "List request types configured on one service desk.", action_type="read", chain_callable=True, data_model=RequestTypeList, event="jira-service-management-connector.list_request_types")
@@ -146,7 +146,7 @@ async def list_request_types(ctx, params: ServiceDeskParams) -> ActionResult:
         return ActionResult.error(str(exc), code="JSM_LIST_REQUEST_TYPES_FAILED", retryable=exc.retryable)
     return ActionResult.success(data=RequestTypeList(request_types=[
         RequestType(id=str(i.get("id", "")), title=i.get("name", ""), description=i.get("description", ""), raw=i) for i in items
-    ]))
+    ]), summary="Request types listed.")
 
 
 def _to_request(item: dict) -> Request:
@@ -171,7 +171,7 @@ async def list_requests(ctx, params: ListRequestsParams) -> ActionResult:
         items = await client.list_requests(service_desk_id=params.service_desk_id, request_owner=params.request_owner, status=params.status, limit=params.limit)
     except jc.JSMError as exc:
         return ActionResult.error(str(exc), code="JSM_LIST_REQUESTS_FAILED", retryable=exc.retryable)
-    return ActionResult.success(data=RequestList(requests=[_to_request(i) for i in items]))
+    return ActionResult.success(data=RequestList(requests=[_to_request(i) for i in items]), summary="Requests listed.")
 
 
 @chat.function("get_request", "Read one customer request in full by issue key.", action_type="read", chain_callable=True, data_model=Request, event="jira-service-management-connector.get_request")
@@ -182,7 +182,7 @@ async def get_request(ctx, params: IssueKeyParams) -> ActionResult:
         item = await client.get_request(params.issue_key)
     except jc.JSMError as exc:
         return ActionResult.error(str(exc), code="JSM_GET_REQUEST_FAILED", retryable=exc.retryable)
-    return ActionResult.success(data=_to_request(item))
+    return ActionResult.success(data=_to_request(item), summary="Request retrieved.")
 
 
 @chat.function("create_request", "Create a new customer request on a service desk.", action_type="write", chain_callable=True, data_model=Request, event="jira-service-management-connector.create_request", effects=["create:request"])
@@ -206,7 +206,7 @@ async def list_request_comments(ctx, params: ListCommentsParams) -> ActionResult
         return ActionResult.error(str(exc), code="JSM_LIST_COMMENTS_FAILED", retryable=exc.retryable)
     return ActionResult.success(data=CommentList(comments=[
         Comment(id=str(i.get("id", "")), body=(i.get("body", "") if isinstance(i.get("body"), str) else ""), public=i.get("public", True), author=(i.get("author", {}) or {}).get("displayName", ""), raw=i) for i in items
-    ]))
+    ]), summary="Request comments listed.")
 
 
 @chat.function("add_request_comment", "Add a comment to a customer request — public (customer-visible) by default, or internal (team-only).", action_type="write", chain_callable=True, data_model=Comment, event="jira-service-management-connector.add_request_comment", effects=["create:comment"])
@@ -230,7 +230,7 @@ async def list_request_participants(ctx, params: IssueKeyParams) -> ActionResult
         return ActionResult.error(str(exc), code="JSM_LIST_PARTICIPANTS_FAILED", retryable=exc.retryable)
     return ActionResult.success(data=ParticipantList(participants=[
         Participant(account_id=i.get("accountId", ""), display_name=i.get("displayName", "")) for i in items
-    ]))
+    ]), summary="Request participants listed.")
 
 
 @chat.function("add_request_participants", "Add participants (CC'd customers) to a customer request.", action_type="write", chain_callable=True, data_model=ParticipantList, event="jira-service-management-connector.add_request_participants", effects=["update:participants"])
@@ -268,7 +268,7 @@ async def list_request_approvals(ctx, params: IssueKeyParams) -> ActionResult:
         return ActionResult.error(str(exc), code="JSM_LIST_APPROVALS_FAILED", retryable=exc.retryable)
     return ActionResult.success(data=ApprovalList(approvals=[
         Approval(id=str(i.get("id", "")), final_decision=i.get("finalDecision", ""), raw=i) for i in items
-    ]))
+    ]), summary="Request approvals listed.")
 
 
 @chat.function("answer_approval", "Approve or decline a pending approval on a customer request.", action_type="write", chain_callable=True, data_model=Approval, event="jira-service-management-connector.answer_approval", effects=["update:approval"])
@@ -290,7 +290,7 @@ async def get_request_sla(ctx, params: IssueKeyParams) -> ActionResult:
         items = await client.get_request_sla(params.issue_key)
     except jc.JSMError as exc:
         return ActionResult.error(str(exc), code="JSM_GET_SLA_FAILED", retryable=exc.retryable)
-    return ActionResult.success(data=SLAList(slas=items))
+    return ActionResult.success(data=SLAList(slas=items), summary="Request sla retrieved.")
 
 
 @chat.function("list_queues", "List queues configured on a service desk.", action_type="read", chain_callable=True, data_model=QueueList, event="jira-service-management-connector.list_queues")
@@ -301,7 +301,7 @@ async def list_queues(ctx, params: ServiceDeskParams) -> ActionResult:
         items = await client.list_queues(params.service_desk_id)
     except jc.JSMError as exc:
         return ActionResult.error(str(exc), code="JSM_LIST_QUEUES_FAILED", retryable=exc.retryable)
-    return ActionResult.success(data=QueueList(queues=[Queue(id=str(i.get("id", "")), title=i.get("name", "")) for i in items]))
+    return ActionResult.success(data=QueueList(queues=[Queue(id=str(i.get("id", "")), title=i.get("name", "")) for i in items]), summary="Queues listed.")
 
 
 @chat.function("list_queue_issues", "List issues currently sitting in a service desk queue.", action_type="read", chain_callable=True, data_model=IssueList, event="jira-service-management-connector.list_queue_issues")
@@ -314,7 +314,7 @@ async def list_queue_issues(ctx, params: QueueIssuesParams) -> ActionResult:
         return ActionResult.error(str(exc), code="JSM_LIST_QUEUE_ISSUES_FAILED", retryable=exc.retryable)
     return ActionResult.success(data=IssueList(issues=[
         Issue(key=i.get("key", ""), title=i.get("key", ""), summary=(i.get("fields", {}) or {}).get("summary", ""), status=((i.get("fields", {}) or {}).get("status", {}) or {}).get("name", ""), raw=i) for i in items
-    ]))
+    ]), summary="Queue issues listed.")
 
 
 @chat.function("list_organizations", "List customer organizations configured on the connected JSM site.", action_type="read", chain_callable=True, data_model=OrganizationList, event="jira-service-management-connector.list_organizations")
@@ -325,7 +325,7 @@ async def list_organizations(ctx, params: ConnectionRefParams) -> ActionResult:
         items = await client.list_organizations()
     except jc.JSMError as exc:
         return ActionResult.error(str(exc), code="JSM_LIST_ORGS_FAILED", retryable=exc.retryable)
-    return ActionResult.success(data=OrganizationList(organizations=[Organization(id=str(i.get("id", "")), name=i.get("name", ""), raw=i) for i in items]))
+    return ActionResult.success(data=OrganizationList(organizations=[Organization(id=str(i.get("id", "")), name=i.get("name", ""), raw=i) for i in items]), summary="Organizations listed.")
 
 
 @chat.function("get_organization", "Read one customer organization in full.", action_type="read", chain_callable=True, data_model=Organization, event="jira-service-management-connector.get_organization")
@@ -336,7 +336,7 @@ async def get_organization(ctx, params: OrganizationIdParams) -> ActionResult:
         item = await client.get_organization(params.org_id)
     except jc.JSMError as exc:
         return ActionResult.error(str(exc), code="JSM_GET_ORG_FAILED", retryable=exc.retryable)
-    return ActionResult.success(data=Organization(id=str(item.get("id", "")), name=item.get("name", ""), raw=item))
+    return ActionResult.success(data=Organization(id=str(item.get("id", "")), name=item.get("name", ""), raw=item), summary="Organization retrieved.")
 
 
 @chat.function("list_organization_users", "List the users belonging to a customer organization.", action_type="read", chain_callable=True, data_model=OrganizationUserList, event="jira-service-management-connector.list_organization_users")
@@ -347,7 +347,7 @@ async def list_organization_users(ctx, params: OrganizationIdParams) -> ActionRe
         items = await client.list_organization_users(params.org_id)
     except jc.JSMError as exc:
         return ActionResult.error(str(exc), code="JSM_LIST_ORG_USERS_FAILED", retryable=exc.retryable)
-    return ActionResult.success(data=OrganizationUserList(users=items))
+    return ActionResult.success(data=OrganizationUserList(users=items), summary="Organization users listed.")
 
 
 @chat.function("add_organization_to_request", "Attach a customer organization to a request.", action_type="write", chain_callable=True, data_model=DeleteResult, event="jira-service-management-connector.add_organization_to_request", effects=["update:request"])
@@ -375,7 +375,7 @@ async def get_issue(ctx, params: IssueKeyParams) -> ActionResult:
         item = await client.get_issue(params.issue_key)
     except jc.JSMError as exc:
         return ActionResult.error(str(exc), code="JSM_GET_ISSUE_FAILED", retryable=exc.retryable)
-    return ActionResult.success(data=_to_issue(item))
+    return ActionResult.success(data=_to_issue(item), summary="Issue retrieved.")
 
 
 @chat.function("update_issue", "Update selected fields on the underlying Jira issue (e.g. priority, assignee, custom fields).", action_type="write", chain_callable=True, data_model=Issue, event="jira-service-management-connector.update_issue", effects=["update:issue"])
@@ -400,7 +400,7 @@ async def list_transitions(ctx, params: IssueKeyParams) -> ActionResult:
         return ActionResult.error(str(exc), code="JSM_LIST_TRANSITIONS_FAILED", retryable=exc.retryable)
     return ActionResult.success(data=TransitionList(transitions=[
         Transition(id=str(i.get("id", "")), title=(i.get("name", "") or i.get("to", {}).get("name", ""))) for i in items
-    ]))
+    ]), summary="Transitions listed.")
 
 
 @chat.function("transition_issue", "Move an issue to a new status via a workflow transition (see list_transitions for valid ids).", action_type="write", chain_callable=True, data_model=Issue, event="jira-service-management-connector.transition_issue", effects=["update:issue"])
@@ -423,7 +423,7 @@ async def search_issues(ctx, params: SearchIssuesParams) -> ActionResult:
         items = await client.search_issues(params.jql, limit=params.limit)
     except jc.JSMError as exc:
         return ActionResult.error(str(exc), code="JSM_SEARCH_ISSUES_FAILED", retryable=exc.retryable)
-    return ActionResult.success(data=IssueList(issues=[_to_issue(i) for i in items]))
+    return ActionResult.success(data=IssueList(issues=[_to_issue(i) for i in items]), summary="Search issues done.")
 
 
 @chat.function("bulk_transition_issues", "Transition several issues to the same workflow status in one call, by explicit issue keys.", action_type="write", chain_callable=True, data_model=BulkOutcome, event="jira-service-management-connector.bulk_transition_issues", effects=["update:issue"])
