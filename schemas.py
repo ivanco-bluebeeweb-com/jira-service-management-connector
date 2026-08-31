@@ -121,10 +121,13 @@ class JSMConnection(sdl.Entity):
 
 
 class ConnectionList(sdl.Entity):
+    id: str = ""
+    title: str = ""
     connections: list[JSMConnection] = []
 
 
 class DeleteResult(sdl.Entity):
+    title: str = ""
     id: str
     deleted: bool = True
 
@@ -138,6 +141,8 @@ class ServiceDesk(sdl.Entity):
 
 
 class ServiceDeskList(sdl.Entity):
+    id: str = ""
+    title: str = ""
     service_desks: list[ServiceDesk] = []
 
 
@@ -149,10 +154,13 @@ class RequestType(sdl.Entity):
 
 
 class RequestTypeList(sdl.Entity):
+    id: str = ""
+    title: str = ""
     request_types: list[RequestType] = []
 
 
 class Request(sdl.Entity):
+    id: str = ""
     issue_key: str
     title: str
     summary: str = ""
@@ -162,6 +170,8 @@ class Request(sdl.Entity):
 
 
 class RequestList(sdl.Entity):
+    id: str = ""
+    title: str = ""
     requests: list[Request] = []
 
 
@@ -175,16 +185,21 @@ class Comment(sdl.Entity):
 
 
 class CommentList(sdl.Entity):
+    id: str = ""
+    title: str = ""
     comments: list[Comment] = []
 
 
 class Participant(sdl.Entity):
+    id: str = ""
     account_id: str
     title: str = ""
     display_name: str = ""
 
 
 class ParticipantList(sdl.Entity):
+    id: str = ""
+    title: str = ""
     participants: list[Participant] = []
 
 
@@ -196,10 +211,14 @@ class Approval(sdl.Entity):
 
 
 class ApprovalList(sdl.Entity):
+    id: str = ""
+    title: str = ""
     approvals: list[Approval] = []
 
 
 class SLAList(sdl.Entity):
+    id: str = ""
+    title: str = ""
     slas: list[dict] = []
 
 
@@ -209,24 +228,32 @@ class Queue(sdl.Entity):
 
 
 class QueueList(sdl.Entity):
+    id: str = ""
+    title: str = ""
     queues: list[Queue] = []
 
 
 class Organization(sdl.Entity):
+    title: str = ""
     id: str
     name: str
     raw: dict = {}
 
 
 class OrganizationList(sdl.Entity):
+    id: str = ""
+    title: str = ""
     organizations: list[Organization] = []
 
 
 class OrganizationUserList(sdl.Entity):
+    id: str = ""
+    title: str = ""
     users: list[dict] = []
 
 
 class Issue(sdl.Entity):
+    id: str = ""
     issue_key: str
     title: str
     summary: str = ""
@@ -235,6 +262,8 @@ class Issue(sdl.Entity):
 
 
 class IssueList(sdl.Entity):
+    id: str = ""
+    title: str = ""
     issues: list[Issue] = []
 
 
@@ -244,6 +273,8 @@ class Transition(sdl.Entity):
 
 
 class TransitionList(sdl.Entity):
+    id: str = ""
+    title: str = ""
     transitions: list[Transition] = []
 
 
