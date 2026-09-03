@@ -20,6 +20,9 @@ async def jsm_sidebar(ctx, **kwargs) -> ui.UINode:
     if not connections:
         return ui.Stack(direction="v", gap=3, align="stretch", children=[
             ui.Text("Connect your Jira Service Management site", variant="subtitle"),
+            ui.Button("Sign in with Atlassian (OAuth 2.0)", variant="primary", size="sm", icon="login"),
+            ui.Divider(),
+            ui.Text("Or connect via API Token & Email", variant="caption"),
             ui.Form(action="connect_jsm", submit_label="Connect", children=[
                 _field("Site label", ui.Input(param_name="label", placeholder="Acme Support")),
                 _field("Site URL", ui.Input(param_name="site_url", placeholder="https://acme.atlassian.net")),
@@ -34,13 +37,13 @@ async def jsm_sidebar(ctx, **kwargs) -> ui.UINode:
     return ui.Stack(direction="v", gap=2, align="stretch", children=[
         ui.Text(label, variant="subtitle"),
         ui.Divider(),
-        ui.Button("My requests", variant="ghost", full_width=True, on_click=ui.Call("__panel__jsm_center", view="requests")),
-        ui.Button("Queues", variant="ghost", full_width=True, on_click=ui.Call("__panel__jsm_center", view="queues")),
-        ui.Button("Approvals", variant="ghost", full_width=True, on_click=ui.Call("__panel__jsm_center", view="approvals")),
-        ui.Button("Organizations", variant="ghost", full_width=True, on_click=ui.Call("__panel__jsm_center", view="organizations")),
-        ui.Button("Issue search (JQL)", variant="ghost", full_width=True, on_click=ui.Call("__panel__jsm_center", view="search")),
+        ui.Button("My requests", variant="ghost", on_click=ui.Call("__panel__jsm_center", view="requests")),
+        ui.Button("Queues", variant="ghost", on_click=ui.Call("__panel__jsm_center", view="queues")),
+        ui.Button("Approvals", variant="ghost", on_click=ui.Call("__panel__jsm_center", view="approvals")),
+        ui.Button("Organizations", variant="ghost", on_click=ui.Call("__panel__jsm_center", view="organizations")),
+        ui.Button("Issue search (JQL)", variant="ghost", on_click=ui.Call("__panel__jsm_center", view="search")),
         ui.Divider(),
-        ui.Button("App settings", variant="ghost", full_width=True, icon="settings", on_click=ui.Call("__panel__jsm_settings")),
+        ui.Button("App settings", variant="ghost", icon="settings", on_click=ui.Call("__panel__jsm_settings")),
     ])
 
 
