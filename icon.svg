@@ -1,12 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Workday Connector">
-  <defs>
-    <linearGradient id="bg" x1="14" y1="12" x2="114" y2="118" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#1376B8"/>
-      <stop offset="1" stop-color="#064A78"/>
-    </linearGradient>
-  </defs>
-  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
-  <path d="M30 42c7-15 19-23 34-23s27 8 34 23" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="10"/>
-  <path d="M31 53h66v42c0 8-6 14-14 14H45c-8 0-14-6-14-14V53Z" fill="#fff" fill-opacity=".17"/>
-  <path d="M46 68h36M46 82h25" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="8"/>
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M107.82 15.8311H61.5918C61.5918 21.3658 63.7904 26.6737 67.704 30.5873C71.6176 34.5009 76.9256 36.6995 82.4602 36.6995H90.976V44.9212C90.9834 56.4361 100.316 65.7689 111.831 65.7762V19.8417C111.831 17.6267 110.035 15.8311 107.82 15.8311Z" fill="#2684FF"/>
+<path d="M84.9464 38.8652H38.7178C38.7251 50.3801 48.0579 59.7129 59.5728 59.7203H68.0886V67.9687C68.1034 79.4836 77.4421 88.8104 88.957 88.8104V42.8758C88.957 40.6608 87.1614 38.8652 84.9464 38.8652Z" fill="url(#paint0_linear_97_2021)"/>
+<path d="M62.0597 61.886H15.8311C15.8311 73.4113 25.1742 82.7544 36.6995 82.7544H45.242V90.9761C45.2493 102.481 54.5659 111.809 66.0703 111.831V65.8966C66.0703 63.6816 64.2747 61.886 62.0597 61.886Z" fill="url(#paint1_linear_97_2021)"/>
+<defs>
+<linearGradient id="paint0_linear_97_2021" x1="87.9677" y1="38.9454" x2="68.4222" y2="59.3403" gradientUnits="userSpaceOnUse">
+<stop offset="0.18" stop-color="#0052CC"/>
+<stop offset="1" stop-color="#2684FF"/>
+</linearGradient>
+<linearGradient id="paint1_linear_97_2021" x1="66.4045" y1="62.1133" x2="43.7951" y2="84.3577" gradientUnits="userSpaceOnUse">
+<stop offset="0.18" stop-color="#0052CC"/>
+<stop offset="1" stop-color="#2684FF"/>
+</linearGradient>
+</defs>
 </svg>
